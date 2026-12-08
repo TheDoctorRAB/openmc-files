@@ -176,6 +176,15 @@ settings.source=openmc.IndependentSource(space=spatial_distribution,constraints=
 #
 ########################################################################
 #
+# TALLIES
+#
+### F2
+#
+surface_filter=openmc.SurfaceFilter(sphere_surface)
+#
+#
+########################################################################
+#
 # CALCULATIONS
 #
 ### volume
