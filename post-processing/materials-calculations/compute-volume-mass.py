@@ -139,33 +139,58 @@ else:
 #
 # WRITE
 #
-with open(outputfile,"w") as writefile:
+with open(outputfile, "w") as writefile:
+    writefile.write(
+        "%-10s %-25s %-25s %-18s %-18s %-15s %-18s %-18s\n"
+        % (
+            "ID",
+            "Name",
+            "Material",
+            "Volume",
+            "Uncertainty",
+            "Density",
+            "Mass",
+            "Uncertainty",
+        )
+        + "%-10i %-25s %-25s %-18.6e %-18.6e %-15.6f %-18.6e %-18.6e\n"
+        % (
+            cell.id,
+            cell.name or "unnamed",
+            material,
+            volume_calculation,
+            volume_uncertainty,
+            density,
+            mass,
+            mass_uncertainty,
+        )
+    )
+#with open(outputfile,"w") as writefile:
+#writefile.write(
+#        "%-10s %-25s %-25s %-18s %-18s %-15s %-18s %-18s\n"
+#        %(
+#         "ID",
+#         "Name",
+#         "Material",
+#         "Volume",
+#         "Uncertainty",
+#         "Density",
+#         "Mass",
+#         "Uncertainty",
+#       )
+#    "%-10i %-25s %-25s %-18.6e %-18.6e %-15.6f %-18.6e %-18.6e\n"
+#    % (
+#        cell.id,
+#        cell.name or "unnamed",
+#        material,
+#        volume_calculation,
+#        volume_uncertainty,
+#        density,
+#        mass,
+#        mass_uncertainty,
+#    )
+#)
 #    filewriter=csv.writer(writefile,delimiter="\t")
 #    filewriter.writerow(
-writefile.write(
-        "%-10s %-25s %-25s %-18s %-18s %-15s %-18s %-18s\n"
-        %(
-         "ID",
-         "Name",
-         "Material",
-         "Volume",
-         "Uncertainty",
-         "Density",
-         "Mass",
-         "Uncertainty",
-       )
-    "%-10i %-25s %-25s %-18.6e %-18.6e %-15.6f %-18.6e %-18.6e\n"
-    % (
-        cell.id,
-        cell.name or "unnamed",
-        material,
-        volume_calculation,
-        volume_uncertainty,
-        density,
-        mass,
-        mass_uncertainty,
-    )
-)
 #    filewriter.writerow(
 #        [
 #        cell.id,
