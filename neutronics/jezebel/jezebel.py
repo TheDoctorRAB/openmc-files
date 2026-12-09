@@ -180,7 +180,7 @@ settings.source=openmc.IndependentSource(space=spatial_distribution,constraints=
 #
 ### F2
 #
-surface_filter=openmc.SurfaceFilter(sphere_surface)
+#surface_filter=openmc.SurfaceFilter(sphere_surface)
 #
 #
 ########################################################################

@@ -120,6 +120,11 @@ for cell_id,vol_ufloat in volume.volumes.items():
 volume_calculation=vol_ufloat.nominal_value
 volume_uncertainty=vol_ufloat.std_dev
 #
+surfaces=summary.geometry.get_all_surfaces()
+for surface_id,surface in surfaces.items():
+    if hasattr(surface,'r'):
+        radius=surface.r
+#
 ########################################################################
 #
 # CALCULATIONS
@@ -141,18 +146,19 @@ else:
 #
 with open(outputfile, "w") as writefile:
     writefile.write(
-        "%-10s %-25s %-25s %-18s %-18s %-15s %-18s %-18s\n"
+        "%-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s\n"
         % (
             "ID",
             "Name",
             "Material",
-            "Volume",
+            "Volume (cc)",
             "Uncertainty",
-            "Density",
-            "Mass",
+            "Density (g/cc)",
+            "Mass (g)",
             "Uncertainty",
+            "Radius (cm)"
         )
-        + "%-10i %-25s %-25s %-18.6e %-18.6e %-15.6f %-18.6e %-18.6e\n"
+        + "%-15i %-15s %-15s %-15.2f %-15.3f %-15.2f %-15.2f %-15.3f %-15.3f\n"
         % (
             cell.id,
             cell.name or "unnamed",
@@ -162,6 +168,7 @@ with open(outputfile, "w") as writefile:
             density,
             mass,
             mass_uncertainty,
+            radius,
         )
     )
 #with open(outputfile,"w") as writefile:
