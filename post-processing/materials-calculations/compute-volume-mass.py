@@ -93,6 +93,7 @@ print('current DPI is %0.f' % (current_dpi))
 volumeh5='volume_1.h5'
 summaryh5='summary.h5'
 outputfile='volume_mass.out'
+statepoint='statepoint.150.h5' #filename will change
 #
 ########################################################################
 #
@@ -130,7 +131,8 @@ for surface_id,surface in surfaces.items():
 # CALCULATIONS
 #
 if isinstance(cell.fill, openmc.Material):
-    material=cell.fill.name or f"Material_{cell.fill.id}"
+    title=cell.fill.name or f"Material_{cell.fill.id}"
+    nuclide=",".join(cell.get_nuclides()) or "None"
     density=cell.fill.get_mass_density()
     mass=volume_calculation*density
     mass_uncertainty=volume_uncertainty*density
@@ -142,11 +144,22 @@ else:
 #
 ########################################################################
 #
+# KEFF
+#
+with openmc.StatePoint(statepoint) as statepoint:
+    keff_mean=statepoint.keff.nominal_value
+    keff_std=statepoint.keff.std_dev
+#
+confidence_95=1.96*keff_std
+lower95=keff_mean-confidence_95
+upper95=keff_mean+confidence_95
+#
+########################################################################
 # WRITE
 #
 with open(outputfile, "w") as writefile:
     writefile.write(
-        "%-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s\n"
+        "%-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s %-15s\n"
         % (
             "ID",
             "Name",
@@ -156,59 +169,26 @@ with open(outputfile, "w") as writefile:
             "Density (g/cc)",
             "Mass (g)",
             "Uncertainty",
-            "Radius (cm)"
+            "Radius (cm)",
+            "mean keff",
+            "lower 95%",
+            "upper 95%",
         )
-        + "%-15i %-15s %-15s %-15.2f %-15.3f %-15.2f %-15.2f %-15.3f %-15.3f\n"
+        + "%-15i %-15s %-15s %-15.2f %-15.3f %-15.2f %-15.2f %-15.3f %-15.3f %-15.5f %-15.5f %-15.5f\n"
         % (
             cell.id,
             cell.name or "unnamed",
-            material,
+            nuclide,
             volume_calculation,
             volume_uncertainty,
             density,
             mass,
             mass_uncertainty,
             radius,
+            keff_mean,
+            lower95,
+            upper95,
         )
     )
-#with open(outputfile,"w") as writefile:
-#writefile.write(
-#        "%-10s %-25s %-25s %-18s %-18s %-15s %-18s %-18s\n"
-#        %(
-#         "ID",
-#         "Name",
-#         "Material",
-#         "Volume",
-#         "Uncertainty",
-#         "Density",
-#         "Mass",
-#         "Uncertainty",
-#       )
-#    "%-10i %-25s %-25s %-18.6e %-18.6e %-15.6f %-18.6e %-18.6e\n"
-#    % (
-#        cell.id,
-#        cell.name or "unnamed",
-#        material,
-#        volume_calculation,
-#        volume_uncertainty,
-#        density,
-#        mass,
-#        mass_uncertainty,
-#    )
-#)
-#    filewriter=csv.writer(writefile,delimiter="\t")
-#    filewriter.writerow(
-#    filewriter.writerow(
-#        [
-#        cell.id,
-#        cell.name or "unnamed",
-#        material,
-#        f"{volume_calculation:.2f}",
-#        f"{volume_uncertainty:.2f}",
-#        f"{density:.2f}",
-#        f"{mass:.2f}",
-#        f"{mass_uncertainty:.2f}",
-#        ]
-#    )
 #
 ########################################################################

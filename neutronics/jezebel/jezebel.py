@@ -96,12 +96,13 @@ print('current DPI is %0.f' % (current_dpi))
 #
 # GLOBAL
 #
-material_name1='Pu239'
-cell_name1='Sphere'
+title='Jezebel'
 #
 ### geometry
 #
-sphere_radius=5.0 #cm
+cell1='Sphere'
+sphere_radius=3.3 #cm
+vacuum='vacuum'
 #
 ### coordinates
 #
@@ -115,9 +116,9 @@ weight='wo'
 atom_barn='ao'
 g_cc='g/cm3'
 #
-pu239='Pu239'
-pu239_density=19.84 #g/cc
-pu239_wfraction=1.0
+nuclide1='Pu239'
+nuclide1_density=19.84 #g/cc
+nuclide1_wfraction=1.0
 #
 ### settings
 #
@@ -125,10 +126,11 @@ krun='eigenvalue'
 particles=10000
 inactive=50
 batches=150
+fission='fissionable'
 #
 ### calculations
 #
-volume_samples=100_000
+volume_samples=1_000_000
 xmin=-10.0
 ymin=-10.0
 zmin=-10.0
@@ -140,19 +142,19 @@ zmax=10.0
 #
 # MATERIALS
 #
-plutonium=openmc.Material(name=material_name1)
-plutonium.add_nuclide(pu239,pu239_wfraction,percent_type=weight)
-plutonium.set_density(g_cc,pu239_density)
+material_composition=openmc.Material(name=title)
+material_composition.add_nuclide(nuclide1,nuclide1_wfraction,percent_type=weight)
+material_composition.set_density(g_cc,nuclide1_density)
 #
-materials=openmc.Materials([plutonium])
+materials=openmc.Materials([material_composition])
 materials.export_to_xml()
 #
 ########################################################################
 #
 # GEOMETRY
 #
-sphere_surface=openmc.Sphere(x0=x,y0=y,z0=z,r=sphere_radius,boundary_type='vacuum')
-sphere_cell=openmc.Cell(name=cell_name1,fill=plutonium,region=-sphere_surface)
+sphere_surface=openmc.Sphere(x0=x,y0=y,z0=z,r=sphere_radius,boundary_type=vacuum)
+sphere_cell=openmc.Cell(name=cell1,fill=material_composition,region=-sphere_surface)
 #
 geometry=openmc.Geometry([sphere_cell])
 geometry.export_to_xml()
@@ -172,7 +174,9 @@ settings.batches=batches
 ### ksrc
 #
 spatial_distribution=openmc.stats.spherical_uniform(r_outer=sphere_radius,origin=(x,y,z))
-settings.source=openmc.IndependentSource(space=spatial_distribution,constraints={'fissionable':True})
+settings.source=openmc.IndependentSource(space=spatial_distribution,constraints={fission:True})
+#
+settings.confidence_intervals = True
 #
 ########################################################################
 #
@@ -206,5 +210,12 @@ openmc.calculate_volumes()
 # RUN
 #
 openmc.run(output=True)
+#
+########################################################################
+#
+# 95 confidence
+#
+with openmc.StatePoint(f'statepoint.{settings.batches}.h5') as statepoint:
+    print("keff (95%% confidence) = %.5f +/- %.5f" % (statepoint.keff.nominal_value,1.96*statepoint.keff.std_dev))
 #
 ########################################################################
