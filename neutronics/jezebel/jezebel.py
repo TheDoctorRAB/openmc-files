@@ -29,8 +29,17 @@ from matplotlib.ticker import MultipleLocator
 #
 # command line
 #
+import sys
 from sys import argv
+from pathlib import Path
 script=argv
+#
+### function directory
+#
+function_dir=Path(__file__).resolve().parents[2] / "post-processing/surface-area"
+sys.path.insert(0, str(function_dir))
+#
+from sphere_surface_area import sphere_surface_area
 #
 ###
 #
@@ -94,14 +103,17 @@ print('current DPI is %0.f' % (current_dpi))
 #
 ########################################################################
 #
+# FUNCTION DDIRECTORY
+#
+
 # GLOBAL
 #
 title='Jezebel'
 #
 ### geometry
 #
-cell1='Sphere'
-sphere_radius=3.3 #cm
+cell1='Core'
+core_radius=9.3 #cm
 vacuum='vacuum'
 #
 ### coordinates
@@ -123,20 +135,23 @@ nuclide1_wfraction=1.0
 ### settings
 #
 krun='eigenvalue'
-particles=10000
-inactive=50
-batches=150
+particles=100000
+inactive=5
+batches=25
 fission='fissionable'
 #
-### calculations
+### tallies
+f2title='Surface flux outward normal'
 #
-volume_samples=1_000_000
-xmin=-10.0
-ymin=-10.0
-zmin=-10.0
-xmax=10.0
-ymax=10.0
-zmax=10.0
+### other calculations
+#
+volume_samples=10_000_000
+xmin=-100.0
+ymin=-100.0
+zmin=-100.0
+xmax=100.0
+ymax=100.0
+zmax=100.0
 #
 ########################################################################
 #
@@ -153,7 +168,7 @@ materials.export_to_xml()
 #
 # GEOMETRY
 #
-sphere_surface=openmc.Sphere(x0=x,y0=y,z0=z,r=sphere_radius,boundary_type=vacuum)
+sphere_surface=openmc.Sphere(x0=x,y0=y,z0=z,r=core_radius,boundary_type=vacuum)
 sphere_cell=openmc.Cell(name=cell1,fill=material_composition,region=-sphere_surface)
 #
 geometry=openmc.Geometry([sphere_cell])
@@ -173,10 +188,10 @@ settings.batches=batches
 #
 ### ksrc
 #
-spatial_distribution=openmc.stats.spherical_uniform(r_outer=sphere_radius,origin=(x,y,z))
+spatial_distribution=openmc.stats.spherical_uniform(r_outer=core_radius,origin=(x,y,z))
 settings.source=openmc.IndependentSource(space=spatial_distribution,constraints={fission:True})
 #
-settings.confidence_intervals = True
+settings.confidence_intervals=True
 #
 ########################################################################
 #
@@ -184,8 +199,7 @@ settings.confidence_intervals = True
 #
 ### F2
 #
-#surface_filter=openmc.SurfaceFilter(sphere_surface)
-#
+core_surface_area=sphere_surface_area(core_radius)
 #
 ########################################################################
 #

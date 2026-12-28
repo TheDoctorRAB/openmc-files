@@ -14,77 +14,12 @@
 #
 # imports
 #
-import openmc
-import csv
 import numpy
-import matplotlib
-import matplotlib.pyplot as plot
-from matplotlib.ticker import MultipleLocator
 #
 # command line
 #
 from sys import argv
 script=argv
-#
-###
-#
-# screen resolution
-#
-import tkinter
-root=tkinter.Tk()
-#
-########################################################################
-#
-# SCREEN RESOLUTION
-#
-###
-#
-# pixels
-#
-width=root.winfo_screenwidth()
-height=root.winfo_screenheight()
-#
-###
-#
-# mm
-#
-width_mm=root.winfo_screenmmwidth()
-height_mm=root.winfo_screenmmheight()
-#
-###
-#
-# in
-#
-width_in=width_mm/25.4
-height_in=height_mm/25.4
-#
-###
-#
-# dpi
-#
-width_dpi=width/width_in
-height_dpi=height/height_in
-#
-dpi_values=(96,120,144,168,192)
-current_dpi=width_dpi
-minimum=1000
-#
-for dval in dpi_values:
-  difference=abs(dval-width_dpi)
-  if difference<minimum:
-    minimum=difference
-    current_dpi=dval
-#
-###
-#
-# output to screen
-#
-print('width: %i px, height: %i px'%(width,height))
-print('width: %i mm, height: %i mm'%(width_mm,height_mm))
-print('width: %0.f in, height: %0.f in'%(width_in,height_in))
-print('width: %0.f dpi, height: %0.f dpi'%(width_dpi,height_dpi))
-print('size is %0.f %0.f'%(width,height))
-print('current DPI is %0.f' % (current_dpi))
 #
 ########################################################################
 #
@@ -101,8 +36,8 @@ statepoint='statepoint.150.h5' #filename will change
 #
 ### files
 #
-summary = openmc.Summary(summaryh5)
-geometry = summary.geometry
+summary=openmc.Summary(summaryh5)
+geometry=summary.geometry
 #
 ### volume
 #
